@@ -53,6 +53,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import com.sameerasw.essentials.ui.activities.WallpaperActivity
+import android.content.Context
 import android.content.Intent
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.translation.TranslatableText
@@ -207,6 +208,16 @@ fun AodWallpaperSettingsUI(
                 enabled = true,
                 onDisabledClick = { requestMainPermissions() },
                 modifier = Modifier.highlight("aod_wallpaper", highlightSetting),
+            )
+            IconToggleItem(
+                iconRes = R.drawable.rounded_image_24,
+                title = stringResource(R.string.link_wallpaper_images),
+                description = stringResource(R.string.link_wallpaper_images_desc),
+                showToggle = false,
+                onClick = {
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    openWallpaperPhotos(context)
+                },
             )
 
             AnimatedVisibility(
@@ -513,3 +524,5 @@ fun AodWallpaperSettingsUI(
         }
     }
 }
+
+internal fun openWallpaperPhotos(context: Context) = context.startActivity(Intent(context, WallpaperActivity::class.java).putExtra("tab", "photo"))
