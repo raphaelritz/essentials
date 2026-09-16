@@ -49,10 +49,8 @@ class LockClockLayer(
     private val invalidate: () -> Unit,
 ) {
     companion object {
-        private const val TAG = "LockClockLayer"
-
         /** Clocks verified to disappear behind a transparent seed colour and to host faithfully. */
-        private val SUPPORTED_CLOCKS = setOf("DIGITAL_CLOCK_CALLIGRAPHY")
+        private val SUPPORTED_CLOCKS = setOf("DEFAULT", "DIGITAL_CLOCK_FLEX", "DIGITAL_CLOCK_CALLIGRAPHY")
 
         /** Clocks the always-on display shows as an outline; the others thin their strokes instead. */
         private val OUTLINE_CLOCKS = setOf("DIGITAL_CLOCK_CALLIGRAPHY")
@@ -425,7 +423,7 @@ class LockClockLayer(
                 try {
                     HostedClock.load(context, clockId, Color.WHITE, axes())
                 } catch (t: Throwable) {
-                    Log.w(TAG, "Could not host the clock", t)
+                    Log.w("LockClockLayer", "Could not host the clock $clockId", t)
                     null
                 }
             } else {
