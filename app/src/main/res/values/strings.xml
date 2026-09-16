@@ -4428,4 +4428,6 @@
     <string name="link_shorteners_recommend_desc">Create temporary short links with timers, passcodes and one-time views straight from the link sheet.</string>
     <string name="link_shorteners_get">Get the app</string>
     <string name="app_btl_link" translatable="false">BTL-link</string>
+    <string name="unified_wallpaper_label">Essentials wallpaper</string>
+    <string name="unified_wallpaper_description">Draws your photos on the home and lock screen with adjustable blur</string>
 </resources>
