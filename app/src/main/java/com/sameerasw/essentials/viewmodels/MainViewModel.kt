@@ -22,6 +22,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -115,6 +116,7 @@ import com.sameerasw.essentials.viewmodels.state.AmbientMusicGlanceSettings
 import com.sameerasw.essentials.viewmodels.state.ConsciousGateSettings
 import com.sameerasw.essentials.viewmodels.state.KeyboardSettings
 import com.sameerasw.essentials.viewmodels.state.RippleSettings
+import com.sameerasw.essentials.utils.WallpaperImages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -10045,6 +10047,15 @@ class MainViewModel : ViewModel() {
                             }
                             return@launch
                         }
+                    }
+                }
+
+                if (WallpaperImages.drawsLock(context)) {
+                    BitmapFactory.decodeFile(WallpaperImages.lockFile(context).absolutePath)?.let { bitmap ->
+                        withContext(Dispatchers.Main) {
+                            currentWallpaperBitmap.value = bitmap
+                        }
+                        return@launch
                     }
                 }
 

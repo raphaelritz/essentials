@@ -61,6 +61,7 @@ import com.sameerasw.essentials.services.DailyWallpaperWorker
 import com.sameerasw.essentials.services.LiveWallpaperService
 import com.sameerasw.essentials.services.NotificationListener
 import com.sameerasw.essentials.utils.AppUtil
+import com.sameerasw.essentials.utils.WallpaperImages
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -491,14 +492,6 @@ class AodWallpaperOverlayHandler(
         val targetY = (-maxShiftPx..maxShiftPx).random().toFloat()
 
         if (animated) {
-            ObjectAnimator.ofFloat(imageView, "scaleX", imageView.scaleX, 1.05f).apply {
-                duration = 1000
-                start()
-            }
-            ObjectAnimator.ofFloat(imageView, "scaleY", imageView.scaleY, 1.05f).apply {
-                duration = 1000
-                start()
-            }
             ObjectAnimator.ofFloat(imageView, "translationX", imageView.translationX, targetX).apply {
                 duration = 1000
                 start()
@@ -508,8 +501,6 @@ class AodWallpaperOverlayHandler(
                 start()
             }
         } else {
-            imageView.scaleX = 1.05f
-            imageView.scaleY = 1.05f
             imageView.translationX = targetX
             imageView.translationY = targetY
         }
@@ -853,7 +844,6 @@ class AodWallpaperOverlayHandler(
                 val fadeIn = !compatMode()
                 container.visibility = View.VISIBLE
                 container.alpha = if (fadeIn) 0f else 1f
-                applyBurnInShift(animated = false)
                 windowManager?.addView(container, params)
                 isOverlayAdded = true
 
@@ -1198,11 +1188,12 @@ class AodWallpaperOverlayHandler(
             }
 
             if (prefs.getBoolean(SettingsRepository.KEY_AOD_WALLPAPER_CUSTOM_IMAGE, false)) {
-                val file = File(service.filesDir, CUSTOM_IMAGE_FILE_NAME)
-                if (file.exists()) {
-                    val customBmp = AppUtil.decodeSampledBitmapFromFile(file.absolutePath, reqWidth = 1440, reqHeight = 3200)
-                    if (customBmp != null) return customBmp
-                }
+                AppUtil.decodeSampledBitmapFromFile(WallpaperImages.aodCustomFile(service).absolutePath)?.let { return it }
+            }
+            // While Essentials draws the lock screen, the system's copy of that wallpaper is a live
+            // wallpaper with no image; the lock image itself is what the display should match.
+            if (WallpaperImages.drawsLock(service)) {
+                AppUtil.decodeSampledBitmapFromFile(WallpaperImages.lockFile(service).absolutePath)?.let { return it }
             }
 
             val backupFile = File(service.filesDir, LockWallpaperAlbumArtHandler.LOCK_BACKUP_FILE_NAME)
@@ -1292,16 +1283,6 @@ class AodWallpaperOverlayHandler(
                         start()
                     }
                     ObjectAnimator.ofFloat(imageView, "translationY", imageView.translationY, 0f).apply {
-                        duration = 500
-                        start()
-                    }
-                }
-                if (imageView.scaleX != 1.0f || imageView.scaleY != 1.0f) {
-                    ObjectAnimator.ofFloat(imageView, "scaleX", imageView.scaleX, 1.0f).apply {
-                        duration = 500
-                        start()
-                    }
-                    ObjectAnimator.ofFloat(imageView, "scaleY", imageView.scaleY, 1.0f).apply {
                         duration = 500
                         start()
                     }
