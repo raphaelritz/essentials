@@ -230,7 +230,7 @@ fun PhotoWallpaperTab(
                 showToggle = false,
                 onClick = {
                     HapticUtil.performVirtualKeyHaptic(view)
-                    openFeature(context, "Lock screen clock")
+                    Destinations.openFeature(context, "Lock screen clock")
                 },
             )
         }
