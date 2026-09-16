@@ -299,9 +299,10 @@ fun WallpaperScreen(
                 when (initialTab) {
                     "live" -> 1
                     "music" -> 2
+                    "photo" -> 3
                     else -> 0
                 },
-            pageCount = { 3 },
+            pageCount = { 4 },
         )
     val showLivePreview =
         isDailyLivePreviewExpanded &&
@@ -492,7 +493,7 @@ fun WallpaperScreen(
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val tabs = listOf(0, 1, 2)
+            val tabs = listOf(0, 1, 2, 3)
             tabs.forEachIndexed { index, page ->
                 ToggleButton(
                     checked = pagerState.currentPage == page,
@@ -520,7 +521,8 @@ fun WallpaperScreen(
                                     when (page) {
                                         0 -> R.drawable.rounded_wallpaper_24
                                         1 -> R.drawable.rounded_slow_motion_video_24
-                                        else -> R.drawable.rounded_music_note_24
+                                        2 -> R.drawable.rounded_music_note_24
+                                        else -> R.drawable.rounded_image_24
                                     },
                             ),
                         contentDescription = null,
@@ -545,7 +547,16 @@ fun WallpaperScreen(
                     )
                     .scrollMotionBlur(pagerState, enabled = isMotionBlurEnabled),
         ) { page ->
-            if (page == 2) {
+            if (page == 3) {
+                PhotoWallpaperTab(
+                    viewModel = viewModel,
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = statusBarHeight + 96.dp, bottom = bottomPadding + 96.dp),
+                )
+            } else if (page == 2) {
                 WallpaperMusicPage(
                     viewModel = viewModel,
                     isDailyLiveSelected = selectedVideo == SettingsRepository.LIVE_WALLPAPER_DAILY_IMAGE,
@@ -1757,6 +1768,17 @@ fun WallpaperHelpBottomSheet(
                         }
                     }
                 }
+            } else if (selectedTab == 3) {
+                Text(
+                    text = stringResource(R.string.feat_photo_wallpaper_title),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                )
+
+                Text(
+                    text = stringResource(R.string.feat_photo_wallpaper_desc),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             } else {
                 TranslatableText(
                     stringResId = R.string.feat_live_wallpaper_title,

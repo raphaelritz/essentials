@@ -91,6 +91,7 @@ import com.sameerasw.essentials.ui.core.sheets.ConfigImportSheet
 import com.sameerasw.essentials.ui.core.sheets.PermissionsBottomSheet
 import com.sameerasw.essentials.ui.core.sheets.ShakeForHelp
 import com.sameerasw.essentials.ui.core.sheets.onConfigApplied
+import com.sameerasw.essentials.ui.composables.wallpaper.PhotoWallpaperTab
 import com.sameerasw.essentials.ui.features.battery.BatteriesSettingsUI
 import com.sameerasw.essentials.ui.features.consciousgate.CONSCIOUS_GATE_FEATURE_ID
 import com.sameerasw.essentials.ui.features.security.AppLockSettingsUI
@@ -1553,6 +1554,14 @@ private fun FeatureSettingsContent(
 
                             "LiveWallpaper" -> {
                                 LiveWallpaperSettingsUI(
+                                    viewModel = viewModel,
+                                    modifier = Modifier.padding(top = 16.dp),
+                                    highlightSetting = highlightSetting,
+                                )
+                            }
+
+                            "PhotoWallpaper" -> {
+                                PhotoWallpaperTab(
                                     viewModel = viewModel,
                                     modifier = Modifier.padding(top = 16.dp),
                                     highlightSetting = highlightSetting,
