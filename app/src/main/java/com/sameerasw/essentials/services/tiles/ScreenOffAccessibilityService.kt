@@ -46,6 +46,7 @@ import com.sameerasw.essentials.services.handlers.LockWallpaperAlbumArtHandler
 import com.sameerasw.essentials.services.handlers.AppFlowHandler
 import com.sameerasw.essentials.services.handlers.ButtonRemapHandler
 import com.sameerasw.essentials.services.handlers.DuoOverlayHandler
+import com.sameerasw.essentials.services.handlers.LockClockHandler
 import com.sameerasw.essentials.services.handlers.FlashlightHandler
 import com.sameerasw.essentials.island.service.IslandCoordinator
 import com.sameerasw.essentials.services.handlers.NotificationLightingHandler
@@ -109,6 +110,8 @@ class ScreenOffAccessibilityService :
     private lateinit var snippetExpansionHandler: SnippetExpansionHandler
     private lateinit var wallpaperDockHandler: WallpaperDockHandler
     private lateinit var statusBarSectionsDebugHandler: com.sameerasw.essentials.services.handlers.StatusBarSectionsDebugHandler
+    var lockClock: LockClockHandler? = null
+        private set
 
     private var lightSensor: Sensor? = null
     private var lightSensorLux: Float = 100f
@@ -482,6 +485,7 @@ class ScreenOffAccessibilityService :
         screenshotAutoCleanHandler = ScreenshotAutoCleanHandler(this, serviceScope)
         snippetExpansionHandler = SnippetExpansionHandler(this)
         wallpaperDockHandler = WallpaperDockHandler(this)
+        lockClock = LockClockHandler(this)
 
         flashlightHandler.register()
         statusBarIconHandler.register()
@@ -521,6 +525,7 @@ class ScreenOffAccessibilityService :
                             updateInputEventListener()
                             updateOmniOverlay()
                             updatePocketModeSensors()
+                            lockClock?.onScreenOn()
                         }
 
                         Intent.ACTION_SCREEN_OFF -> {
@@ -531,6 +536,7 @@ class ScreenOffAccessibilityService :
                             islandOverlayHandler.setShadeExpanded(false)
                             duoOverlayHandler.setShadeExpanded(false)
                             shadeExpandedNow = false
+                            lockClock?.onScreenOff()
                             appFlowHandler.clearAuthenticated()
                             appFlowHandler.clearConsciousGate()
                             scheduleFreeze()
@@ -667,7 +673,8 @@ class ScreenOffAccessibilityService :
             serviceInfo.apply {
                 flags = flags or
                     AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS or
-                    AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+                    AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+                    AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
             }
         updateSnippetTextListening()
         wallpaperDockHandler.updateEventSubscription()
@@ -761,6 +768,7 @@ class ScreenOffAccessibilityService :
         lockscreenShortcutsHandler.onDestroy()
         appVolumeOverlayHandler.onDestroy()
         statusBarSectionsDebugHandler.destroy()
+        lockClock?.destroy()
         statusBarIconHandler.unregister()
         screenshotAutoCleanHandler.unregister()
         wallpaperDockHandler.destroy()
@@ -801,6 +809,7 @@ class ScreenOffAccessibilityService :
 
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
             wallpaperDockHandler.onContentChanged(event)
+            if (event.packageName?.toString() == "com.android.systemui") lockClock?.onSystemUiChanged(event.contentChangeTypes, event.windowId)
             return
         }
 
@@ -810,6 +819,10 @@ class ScreenOffAccessibilityService :
             resolveActivePackageAsync()
         } else {
             applyDetectedPackage(detectedPackage)
+        }
+
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && event.packageName?.toString() == "com.android.systemui") {
+            lockClock?.onSystemUiChanged(0, event.windowId)
         }
 
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED) {
