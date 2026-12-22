@@ -337,6 +337,10 @@ Every link also works as `essentials://open/...` in place of `https://sameerasw.
 
 - `https://sameerasw.com/essentials/open/link-actions`
 
+### Link shorteners
+
+- `https://sameerasw.com/essentials/open/link-shorteners`
+
 ### Live updates
 
 - `https://sameerasw.com/essentials/open/live-updates`
@@ -357,6 +361,16 @@ Every link also works as `essentials://open/...` in place of `https://sameerasw.
 ### Lock screen clock
 
 - `https://sameerasw.com/essentials/open/lock-screen-clock`
+- `https://sameerasw.com/essentials/open/lock-screen-clock/lock_screen_clock_hide`
+- `https://sameerasw.com/essentials/open/lock-screen-clock/lock_screen_weather_hide`
+- `https://sameerasw.com/essentials/open/lock-screen-clock/lock_screen_clock_size`
+- `https://sameerasw.com/essentials/open/lock-screen-clock/lock_clock_in_wallpaper`
+- `https://sameerasw.com/essentials/open/lock-screen-clock/lock_clock_measure`
+- `https://sameerasw.com/essentials/open/lock-screen-clock/lock_clock_split`
+- `https://sameerasw.com/essentials/open/lock-screen-clock/lock_clock_dark_variant`
+- `https://sameerasw.com/essentials/open/lock-screen-clock/lock_clock_outline`
+- `https://sameerasw.com/essentials/open/lock-screen-clock/lock_clock_gradient`
+- `https://sameerasw.com/essentials/open/lock-screen-clock/lock_clock_material`
 
 ### Lock screen shortcuts
 
@@ -418,6 +432,16 @@ Every link also works as `essentials://open/...` in place of `https://sameerasw.
 ### Other customizations
 
 - `https://sameerasw.com/essentials/open/other-customizations`
+
+### PhotoWallpaper
+
+- `https://sameerasw.com/essentials/open/photowallpaper`
+- `https://sameerasw.com/essentials/open/photowallpaper/wallpaper_essentials`
+- `https://sameerasw.com/essentials/open/photowallpaper/wallpaper_lock_image`
+- `https://sameerasw.com/essentials/open/photowallpaper/wallpaper_lock_blur`
+- `https://sameerasw.com/essentials/open/photowallpaper/wallpaper_home_image`
+- `https://sameerasw.com/essentials/open/photowallpaper/wallpaper_home_blur`
+- `https://sameerasw.com/essentials/open/photowallpaper/wallpaper_aod_image`
 
 ### Pixel Searchbar
 
