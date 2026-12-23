@@ -24,6 +24,7 @@ import com.sameerasw.essentials.services.AppDetectionService
 import com.sameerasw.essentials.services.AppUpdateWorker
 import com.sameerasw.essentials.services.BatteryNotificationService
 import com.sameerasw.essentials.services.widgets.StackHost
+import com.sameerasw.essentials.services.widgets.WidgetScraperService
 import com.sameerasw.essentials.utils.SimCarrierUtil
 import com.sameerasw.essentials.utils.ShellUtils
 import java.util.concurrent.TimeUnit
@@ -43,6 +44,7 @@ object ServiceUtils {
         CoroutineScope(Dispatchers.IO).launch {
             startAppDetectionServiceIfNeeded(context, settingsRepository)
             startBatteryNotificationServiceIfNeeded(context, settingsRepository)
+            WidgetScraperService.startIfNeeded(context)
             schedulePeriodicAppUpdateCheck(context, settingsRepository)
         }
         applyPostRebootSettings(context, settingsRepository)

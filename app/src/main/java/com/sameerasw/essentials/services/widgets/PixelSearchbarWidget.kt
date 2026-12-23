@@ -52,11 +52,16 @@ import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.diy.Automation
 import com.sameerasw.essentials.domain.diy.DIYRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+private const val SCRAPE_WAIT_MS = 2000L
+private const val SCRAPE_POLL_MS = 100L
 
 class PixelSearchbarWidget : GlanceAppWidget() {
     override val sizeMode = androidx.glance.appwidget.SizeMode.Exact
@@ -66,6 +71,13 @@ class PixelSearchbarWidget : GlanceAppWidget() {
         id: GlanceId,
     ) {
         val settingsRepository = SettingsRepository(context)
+
+        // The launcher keeps the last render across our process's death; the placeholder must not replace it while the scraper starts.
+        if (settingsRepository.getPixelSearchbarType() == "widget") {
+            withTimeoutOrNull(SCRAPE_WAIT_MS) {
+                while (WidgetScraperService.currentRemoteViews == null && !WidgetScraperService.isUnsupported) delay(SCRAPE_POLL_MS)
+            }
+        }
 
         provideContent {
             val revision = SearchbarRenderState.revision

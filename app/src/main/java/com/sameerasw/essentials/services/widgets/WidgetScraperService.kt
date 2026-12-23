@@ -65,6 +65,7 @@ class WidgetScraperService : Service() {
 
     companion object {
         const val HOST_ID = 1025
+        private val SCRAPED_TYPES = setOf("widget", "music")
 
         @Volatile
         var currentRemoteViews: RemoteViews? = null
@@ -129,6 +130,17 @@ class WidgetScraperService : Service() {
             }
         }
 
+        fun startIfNeeded(context: Context) {
+            val settings = SettingsRepository(context)
+            if (!settings.getBoolean(SettingsRepository.KEY_PIXEL_SEARCHBAR)) return
+            if (settings.getPixelSearchbarType() !in SCRAPED_TYPES) return
+            try {
+                start(context)
+            } catch (e: IllegalStateException) {
+                Log.w("WidgetScraperService", "Not allowed to start from the background", e)
+            }
+        }
+
         fun start(context: Context) {
             context.startService(Intent(context, WidgetScraperService::class.java))
         }
@@ -190,11 +202,14 @@ class WidgetScraperService : Service() {
     }
 
     private fun bindAndListenWidget() {
+        val widgetId = settingsRepository.getPixelSearchbarWidgetId()
+        if (scrapingHostView?.appWidgetId == widgetId) return
+
         // Clear any previous widget or media components before binding
         cleanupWidgetListener()
+        forgetRemoteViews()
         cleanupMediaListener()
 
-        val widgetId = settingsRepository.getPixelSearchbarWidgetId()
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             stopSelf()
             return
@@ -258,6 +273,7 @@ class WidgetScraperService : Service() {
     private fun listenToMusicSession() {
         // Clear any widget hosting components
         cleanupWidgetListener()
+        forgetRemoteViews()
 
         try {
             val manager = getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
@@ -399,6 +415,7 @@ class WidgetScraperService : Service() {
 
     private fun cleanupWidgetListener() {
         handler.removeCallbacksAndMessages(null)
+        updatePending = false
         if (isViewAttached && scrapingHostView != null && windowManager != null) {
             try {
                 windowManager?.removeView(scrapingHostView)
@@ -409,6 +426,9 @@ class WidgetScraperService : Service() {
         scrapingHostView = null
         appWidgetHost?.stopListening()
         appWidgetHost = null
+    }
+
+    private fun forgetRemoteViews() {
         currentRemoteViews = null
         rawRemoteViews = null
         checkedLayoutId = null
@@ -438,6 +458,7 @@ class WidgetScraperService : Service() {
         if (instance === this) instance = null
         handler.removeCallbacksAndMessages(null)
         cleanupWidgetListener()
+        if (settingsRepository.getPixelSearchbarWidgetId() == AppWidgetManager.INVALID_APPWIDGET_ID) forgetRemoteViews()
         cleanupMediaListener()
         serviceScope.cancel()
         super.onDestroy()

@@ -29,6 +29,7 @@ class PixelSearchbarWidgetReceiver : GlanceAppWidgetReceiver() {
             action == android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE ||
             action == Intent.ACTION_CONFIGURATION_CHANGED
         ) {
+            WidgetScraperService.startIfNeeded(context)
             WidgetScraperService.syncHostSize(context)
         }
         if (action == Intent.ACTION_CONFIGURATION_CHANGED ||
