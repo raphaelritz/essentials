@@ -133,20 +133,18 @@ class PixelSearchbarWidget : GlanceAppWidget() {
                                         it.type == Automation.Type.PIXEL_SEARCHBAR && it.isEnabled && it.actionList.isNotEmpty()
                                     }
                                 }
+                        // Launchers round the outermost view with a background, so even a transparent one here would round the slot instead of the widget.
                         val widgetModifier =
                             GlanceModifier
                                 .fillMaxSize()
-                                .background(Color.Transparent)
                                 .padding(horizontal = paddingH, vertical = paddingV)
                         Box(
                             modifier =
-                                (
-                                    if (hasCustomTapAction) {
-                                        widgetModifier.clickable(actionStartActivity(PixelSearchbarTapActivity::class.java))
-                                    } else {
-                                        widgetModifier
-                                    }
-                                ).cornerRadius(28.dp),
+                                if (hasCustomTapAction) {
+                                    widgetModifier.clickable(actionStartActivity(PixelSearchbarTapActivity::class.java))
+                                } else {
+                                    widgetModifier
+                                },
                             contentAlignment = Alignment.Center,
                         ) {
                             if (remoteViews != null) {
